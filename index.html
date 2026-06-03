@@ -1,0 +1,763 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>FREE FOR ALL - CCC Mock Test</title>
+
+<style>
+*{
+margin:0;
+padding:0;
+box-sizing:border-box;
+font-family:Segoe UI,sans-serif;
+}
+
+body{
+background:#eef3f8;
+}
+
+.header{
+background:#003366;
+color:white;
+text-align:center;
+padding:15px;
+}
+
+.topbar{
+background:white;
+padding:12px 20px;
+display:flex;
+justify-content:space-between;
+box-shadow:0 2px 10px rgba(0,0,0,.1);
+}
+
+#timer{
+font-size:24px;
+font-weight:bold;
+color:red;
+}
+
+.layout{
+max-width:1400px;
+margin:20px auto;
+display:flex;
+gap:20px;
+padding:0 15px;
+}
+
+.main{
+flex:1;
+background:white;
+padding:25px;
+border-radius:10px;
+}
+
+.side{
+width:300px;
+}
+
+.box{
+background:white;
+padding:15px;
+border-radius:10px;
+margin-bottom:15px;
+}
+
+video{
+width:100%;
+height:220px;
+background:black;
+border-radius:8px;
+object-fit:cover;
+}
+
+.option{
+display:block;
+padding:12px;
+border:1px solid #ddd;
+border-radius:8px;
+margin:10px 0;
+cursor:pointer;
+}
+
+.option:hover{
+background:#f5f9ff;
+}
+
+.buttons{
+margin-top:20px;
+display:flex;
+gap:10px;
+}
+
+button{
+background:#003366;
+color:white;
+border:none;
+padding:12px 18px;
+border-radius:8px;
+cursor:pointer;
+}
+
+#palette{
+display:grid;
+grid-template-columns:repeat(5,1fr);
+gap:8px;
+margin-top:10px;
+}
+
+.pbtn{
+height:40px;
+border:none;
+border-radius:6px;
+background:#ddd;
+cursor:pointer;
+}
+
+.current{
+background:#003366!important;
+color:white;
+}
+
+.answered{
+background:#28a745!important;
+color:white;
+}
+
+@media(max-width:900px){
+.layout{
+flex-direction:column;
+}
+.side{
+width:100%;
+}
+}
+</style>
+</head>
+<body>
+
+<div class="header">
+<h1>FREE FOR ALL </h1>
+<p>free for all - CCC Mock Test Portal</p>
+</div>
+
+<div class="topbar">
+<b>CCC MOCK TEST</b>
+<div id="timer">90:00</div>
+</div>
+
+<div class="layout">
+
+<div class="main">
+
+<div id="quiz">
+
+<h3 id="questionCount"></h3>
+
+<h2 id="question"></h2>
+
+<div id="options"></div>
+
+<div class="buttons">
+<button onclick="prevQuestion()">Previous</button>
+<button onclick="nextQuestion()">Save & Next</button>
+<button onclick="submitExam()">Submit</button>
+</div>
+
+</div>
+
+<div id="result" style="display:none;"></div>
+
+</div>
+
+<div class="side">
+
+<div class="box">
+<h3>Candidate Camera</h3>
+<video id="video" autoplay muted playsinline></video>
+</div>
+
+<div class="box">
+<h3>Question Palette</h3>
+<div id="palette"></div>
+</div>
+
+</div>
+
+</div>
+<script>
+
+const questions = [
+
+{
+q:"Which protocol is primarily used to transfer web pages on the Internet?",
+options:["FTP","HTTP","SMTP","POP3"],
+answer:1
+},
+
+{
+q:"What is the default file extension of an MS Excel workbook?",
+options:[".docx",".xlsx",".pptx",".txt"],
+answer:1
+},
+
+{
+q:"Which memory is volatile in nature?",
+options:["ROM","Hard Disk","RAM","DVD"],
+answer:2
+},
+
+{
+q:"Which of the following is NOT an operating system?",
+options:["Linux","Windows","Oracle","Android"],
+answer:2
+},
+
+{
+q:"What is the binary equivalent of decimal number 10?",
+options:["1010","1001","1100","1110"],
+answer:0
+},
+
+{
+q:"Which layer of the OSI model is responsible for routing?",
+options:["Transport Layer","Network Layer","Session Layer","Physical Layer"],
+answer:1
+},
+
+{
+q:"Which key combination is used to open Task Manager directly in Windows?",
+options:["Ctrl + T","Ctrl + Shift + Esc","Alt + F4","Windows + R"],
+answer:1
+},
+
+{
+q:"What is the primary function of DNS?",
+options:["Data Encryption","Domain Name Resolution","File Transfer","Email Routing"],
+answer:1
+},
+
+{
+q:"Which of the following is a cloud computing platform?",
+options:["Google Drive","Windows Explorer","Notepad","Paint"],
+answer:0
+},
+
+{
+q:"Which cyber attack attempts to trick users into revealing sensitive information?",
+options:["Spoofing","Phishing","Sniffing","Formatting"],
+answer:1
+},
+
+{
+q:"What does URL stand for?",
+options:["Uniform Resource Locator","Universal Resource Link","Uniform Read Locator","Universal Read Link"],
+answer:0
+},
+
+{
+q:"Which of the following is an example of open-source software?",
+options:["MS Word","Adobe Photoshop","Linux","MS Excel"],
+answer:2
+},
+
+{
+q:"In database terminology, SQL stands for?",
+options:["Structured Query Language","Simple Query Language","Standard Question Language","System Query Logic"],
+answer:0
+},
+
+{
+q:"Which of the following is NOT a search engine?",
+options:["Google","Bing","Yahoo","Windows"],
+answer:3
+},
+
+{
+q:"What is the maximum value that can be represented by 8 bits?",
+options:["128","255","512","1024"],
+answer:1
+},
+
+{
+q:"Which device converts digital signals into analog signals and vice versa?",
+options:["Switch","Router","Modem","Hub"],
+answer:2
+},
+
+{
+q:"What is the purpose of a firewall?",
+options:["Increase CPU Speed","Protect Network Security","Store Data","Print Documents"],
+answer:1
+},
+
+{
+q:"Which protocol is used to securely browse websites?",
+options:["HTTP","FTP","HTTPS","SMTP"],
+answer:2
+},
+
+{
+q:"What does BIOS stand for?",
+options:["Basic Input Output System","Binary Input Output Service","Basic Internal Operating System","Binary Integrated Operating System"],
+answer:0
+},
+
+{
+q:"Which data structure follows the FIFO principle?",
+options:["Stack","Queue","Tree","Graph"],
+answer:1
+},
+
+{q:"Which topology connects all devices to a central hub?",options:["Bus","Ring","Star","Mesh"],answer:2},
+
+{q:"What does GUI stand for?",options:["General User Interface","Graphical User Interface","Graph User Integration","Global User Interface"],answer:1},
+
+{q:"Which protocol is used for sending emails?",options:["SMTP","HTTP","FTP","DNS"],answer:0},
+
+{q:"What is the hexadecimal equivalent of decimal 255?",options:["FF","FE","AA","F0"],answer:0},
+
+{q:"Which storage device has no moving parts?",options:["HDD","SSD","DVD","Tape"],answer:1},
+
+{q:"What is the default port number of HTTPS?",options:["21","80","443","25"],answer:2},
+
+{q:"Which company developed the Java programming language?",options:["Microsoft","Sun Microsystems","IBM","Google"],answer:1},
+
+{q:"What is the full form of VPN?",options:["Virtual Private Network","Verified Public Network","Virtual Public Node","Visual Private Network"],answer:0},
+
+{q:"Which of the following is a relational database?",options:["MongoDB","MySQL","Redis","Cassandra"],answer:1},
+
+{q:"What does SSD stand for?",options:["Solid State Drive","System Storage Device","Secure Storage Drive","Solid Storage Disk"],answer:0},
+
+{q:"Which command is used to test network connectivity?",options:["ping","copy","move","rename"],answer:0},
+
+{q:"What is the smallest unit of data in computing?",options:["Byte","Bit","Nibble","Word"],answer:1},
+
+{q:"Which protocol is used to automatically assign IP addresses?",options:["DNS","DHCP","FTP","SSH"],answer:1},
+
+{q:"Which file system is commonly used in Windows?",options:["EXT4","NTFS","HFS+","APFS"],answer:1},
+
+{q:"Which company developed Linux?",options:["Microsoft","Apple","Linus Torvalds","IBM"],answer:2},
+
+{q:"What does CAPTCHA help prevent?",options:["Data Loss","Spam Bots","Viruses","Power Failure"],answer:1},
+
+{q:"Which device operates at Layer 2 of the OSI model?",options:["Router","Switch","Gateway","Modem"],answer:1},
+
+{q:"What is the purpose of a MAC address?",options:["Identify Network Interface","Encrypt Data","Store Files","Manage CPU"],answer:0},
+
+{q:"Which protocol is used for secure remote login?",options:["Telnet","SSH","FTP","SMTP"],answer:1},
+
+{q:"What is the binary representation of decimal 15?",options:["1111","1010","1001","1100"],answer:0},
+
+{q:"Which cyber attack floods a server with traffic?",options:["Phishing","DDoS","Spoofing","Sniffing"],answer:1},
+
+{q:"What does IoT stand for?",options:["Internet of Things","Internet of Technology","Integrated Online Tools","Interface of Things"],answer:0},
+
+{q:"Which language is primarily used for web page structure?",options:["CSS","JavaScript","HTML","Python"],answer:2},
+
+{q:"What is the purpose of CSS?",options:["Database Management","Styling Web Pages","Server Hosting","Networking"],answer:1},
+
+{q:"Which company owns Android?",options:["Apple","Google","Microsoft","Meta"],answer:1},
+
+{q:"What is an IP address?",options:["Unique Network Identifier","Password","File Type","Protocol"],answer:0},
+
+{q:"Which protocol resolves domain names into IP addresses?",options:["SMTP","DNS","FTP","SSH"],answer:1},
+
+{q:"Which of these is not a programming language?",options:["Python","Java","Oracle","C++"],answer:2},
+
+{q:"Which memory is non-volatile?",options:["RAM","Cache","ROM","Register"],answer:2},
+
+{q:"What does GPU stand for?",options:["Graphics Processing Unit","General Processing Unit","Graphic Program Utility","Graphical Processor Utility"],answer:0},
+
+{q:"Which keyboard shortcut refreshes a webpage?",options:["F1","F5","F9","F12"],answer:1},
+
+{q:"What is malware?",options:["Hardware Device","Malicious Software","Database","Network Protocol"],answer:1},
+
+{q:"Which protocol is commonly used for file transfer?",options:["FTP","HTTP","DNS","DHCP"],answer:0},
+
+{q:"What is the decimal equivalent of binary 101010?",options:["40","42","44","46"],answer:1},
+
+{q:"Which company created Windows OS?",options:["Apple","IBM","Microsoft","Oracle"],answer:2},
+
+{q:"What is the main function of an operating system?",options:["Manage Hardware and Software","Browse Internet","Create Documents","Play Media"],answer:0},
+
+{q:"Which of the following is a NoSQL database?",options:["MySQL","PostgreSQL","MongoDB","Oracle"],answer:2},
+
+{q:"What does HTTP stand for?",options:["HyperText Transfer Protocol","HighText Transfer Protocol","Hyper Transfer Text Process","Hyper Tool Transfer Protocol"],answer:0},
+
+{q:"Which network device forwards packets between networks?",options:["Switch","Hub","Router","Bridge"],answer:2},
+
+{q:"What is cloud storage?",options:["Storage on Internet Servers","Storage on CPU","Storage on RAM","Storage on BIOS"],answer:0},
+
+{q:"Which key combination locks a Windows computer?",options:["Ctrl+L","Win+L","Alt+L","Shift+L"],answer:1},
+
+{q:"What is ransomware?",options:["Backup Software","Security Patch","Malware that Demands Payment","Antivirus"],answer:2},
+
+{q:"Which protocol is used for receiving emails?",options:["POP3","SMTP","DNS","FTP"],answer:0},
+
+{q:"Which company developed the Chrome browser?",options:["Apple","Google","Mozilla","Microsoft"],answer:1},
+
+{q:"What is the purpose of a proxy server?",options:["Intermediate Between User and Internet","Store RAM","Manage CPU","Scan Files"],answer:0},
+
+{q:"Which data structure follows LIFO?",options:["Queue","Stack","Array","Tree"],answer:1},
+
+{q:"What is the default extension of a PowerPoint presentation?",options:[".pptx",".xlsx",".docx",".pdf"],answer:0},
+
+{q:"Which protocol encrypts web traffic?",options:["HTTP","HTTPS","FTP","POP3"],answer:1},
+
+{q:"Which number system uses base 16?",options:["Binary","Decimal","Hexadecimal","Octal"],answer:2},
+
+{q:"Which component performs arithmetic calculations in a CPU?",options:["CU","ALU","RAM","Cache"],answer:1},
+
+{q:"Which OSI layer is responsible for end-to-end communication?",options:["Network","Transport","Session","Presentation"],answer:1},
+
+{q:"What is the primary purpose of RAID?",options:["Increase Security","Improve Storage Reliability","Increase CPU Speed","Manage Networks"],answer:1},
+
+{q:"Which SQL command is used to remove all records but keep the table structure?",options:["DELETE","DROP","TRUNCATE","REMOVE"],answer:2},
+
+{q:"Which protocol uses port 53 by default?",options:["HTTP","DNS","FTP","SMTP"],answer:1},
+
+{q:"What is the maximum value of an unsigned 8-bit integer?",options:["127","255","511","1023"],answer:1},
+
+{q:"Which cyberattack involves intercepting communication between two parties?",options:["DDoS","Man-in-the-Middle","Phishing","Ransomware"],answer:1},
+
+{q:"What does NAT stand for?",options:["Network Access Translation","Network Address Translation","Node Access Transfer","Network Address Transfer"],answer:1},
+
+{q:"Which Linux command displays the current working directory?",options:["pwd","dir","ls","cd"],answer:0},
+
+{q:"Which data structure is used in recursive function calls?",options:["Queue","Stack","Array","Linked List"],answer:1},
+
+{q:"Which sorting algorithm has the best average-case complexity O(n log n)?",options:["Bubble Sort","Selection Sort","Merge Sort","Insertion Sort"],answer:2},
+
+{q:"What is the purpose of a subnet mask?",options:["Identify Network and Host Portions","Encrypt Data","Store IP Addresses","Improve CPU Performance"],answer:0},
+
+{q:"Which protocol is connectionless?",options:["TCP","UDP","SSH","HTTPS"],answer:1},
+
+{q:"Which database property ensures completed transactions remain permanent?",options:["Atomicity","Consistency","Isolation","Durability"],answer:3},
+
+{q:"What is the binary equivalent of hexadecimal 'A'?",options:["1001","1010","1100","1111"],answer:1},
+
+{q:"Which encryption algorithm is symmetric?",options:["RSA","ECC","AES","DSA"],answer:2},
+
+{q:"Which command is used to check active network connections in Windows?",options:["ping","ipconfig","netstat","tracert"],answer:2},
+
+{q:"What is the main purpose of virtualization?",options:["Run Multiple OS on One Machine","Increase RAM Physically","Improve Monitor Resolution","Encrypt Data"],answer:0},
+
+{q:"Which layer of TCP/IP corresponds to the OSI Transport Layer?",options:["Application","Internet","Transport","Network Access"],answer:2},
+
+{q:"What is a primary key in a database?",options:["Duplicate Identifier","Unique Record Identifier","Encrypted Key","Foreign Reference"],answer:1},
+
+{q:"Which algorithm is commonly used for public-key cryptography?",options:["AES","DES","RSA","MD5"],answer:2},
+
+{q:"Which HTTP status code means 'Not Found'?",options:["200","301","403","404"],answer:3},
+
+{q:"What is the purpose of DHCP?",options:["Assign IP Addresses Automatically","Resolve Domain Names","Encrypt Traffic","Transfer Files"],answer:0},
+
+{q:"Which file extension is associated with Java bytecode?",options:[".java",".jar",".class",".jsp"],answer:2},
+
+{q:"Which memory is fastest in a computer system?",options:["RAM","Cache","Hard Disk","SSD"],answer:1},
+
+{q:"What is the default port for SSH?",options:["21","22","23","25"],answer:1},
+
+{q:"Which protocol is used to synchronize time over a network?",options:["SNMP","NTP","SMTP","ICMP"],answer:1},
+
+{q:"What does XSS stand for in cybersecurity?",options:["Cross-Site Scripting","Cross-System Security","Extended Site Security","Cross Server Session"],answer:0},
+
+{q:"Which command is used in SQL to retrieve data?",options:["GET","SELECT","FETCH","EXTRACT"],answer:1},
+
+{q:"What is the purpose of a load balancer?",options:["Distribute Network Traffic","Encrypt Data","Manage Databases","Increase Storage"],answer:0},
+
+{q:"Which of the following is a hash function?",options:["RSA","AES","SHA-256","ECC"],answer:2}
+
+];
+
+let current = 0;
+let answers = new Array(questions.length).fill(null);
+
+let palettePage = 0;
+const questionsPerPage = 10;
+
+function createPalette(){
+
+let start = palettePage * questionsPerPage;
+let end = Math.min(start + questionsPerPage, questions.length);
+
+let html = "";
+
+for(let i=start;i<end;i++){
+
+html += `
+<button
+class="pbtn"
+id="p${i}"
+onclick="gotoQuestion(${i})">
+${i+1}
+</button>
+`;
+
+}
+
+html += `
+<div style="grid-column:span 5;display:flex;gap:5px;margin-top:10px;">
+<button onclick="previousPalettePage()" style="flex:1;">◀ Previous</button>
+<button onclick="nextPalettePage()" style="flex:1;">More ▶</button>
+</div>
+`;
+
+document.getElementById("palette").innerHTML = html;
+
+updatePaletteColors();
+
+}
+
+function nextPalettePage(){
+
+if((palettePage + 1) * questionsPerPage < questions.length){
+
+palettePage++;
+
+createPalette();
+
+}
+
+}
+
+function previousPalettePage(){
+
+if(palettePage > 0){
+
+palettePage--;
+
+createPalette();
+
+}
+
+}
+
+function loadQuestion(){
+
+document.getElementById("questionCount").innerText =
+"Question " + (current + 1) + " of " + questions.length;
+
+document.getElementById("question").innerText =
+questions[current].q;
+
+let html = "";
+
+questions[current].options.forEach((o,i)=>{
+
+html += `
+<label class="option">
+<input
+type="radio"
+name="answer"
+onclick="saveAnswer(${i})"
+${answers[current]===i?"checked":""}>
+ ${o}
+</label>
+`;
+
+});
+
+document.getElementById("options").innerHTML = html;
+
+updatePaletteColors();
+
+}
+
+function saveAnswer(i){
+
+answers[current] = i;
+
+updatePaletteColors();
+
+}
+
+function updatePaletteColors(){
+
+for(let i=0;i<questions.length;i++){
+
+const btn = document.getElementById("p"+i);
+
+if(!btn) continue;
+
+btn.classList.remove("current");
+
+if(answers[i] !== null){
+btn.classList.add("answered");
+}
+
+if(i === current){
+btn.classList.add("current");
+}
+
+}
+
+}
+
+function gotoQuestion(i){
+
+current = i;
+
+palettePage = Math.floor(i / questionsPerPage);
+
+createPalette();
+
+loadQuestion();
+
+}
+
+function nextQuestion(){
+
+if(current < questions.length - 1){
+
+current++;
+
+if(current >= (palettePage+1)*questionsPerPage){
+
+palettePage++;
+
+createPalette();
+
+}
+
+loadQuestion();
+
+}
+
+}
+
+function prevQuestion(){
+
+if(current > 0){
+
+current--;
+
+if(current < palettePage*questionsPerPage){
+
+palettePage--;
+
+createPalette();
+
+}
+
+loadQuestion();
+
+}
+
+}
+
+function submitExam(){
+
+let correct = 0;
+let wrong = 0;
+
+questions.forEach((q,i)=>{
+
+if(answers[i] === q.answer){
+
+correct++;
+
+}
+else if(answers[i] !== null){
+
+wrong++;
+
+}
+
+});
+
+let percent =
+(correct / questions.length) * 100;
+
+let status =
+percent >= 50 ? "PASS" : "FAIL";
+
+document.getElementById("quiz").style.display = "none";
+
+document.getElementById("result").style.display = "block";
+
+document.getElementById("result").innerHTML = `
+
+<h1>Exam Completed</h1>
+
+<br>
+
+<h2>FREE FOR ALL</h2>
+
+<br>
+
+<p>Total Questions : ${questions.length}</p>
+
+<p>Correct Answers : ${correct}</p>
+
+<p>Wrong Answers : ${wrong}</p>
+
+<p>Not Attempted :
+${questions.length - correct - wrong}
+</p>
+
+<p>Percentage :
+${percent.toFixed(2)}%
+</p>
+
+<h2>Status : ${status}</h2>
+
+`;
+
+}
+
+async function startCamera(){
+
+try{
+
+const stream =
+await navigator.mediaDevices.getUserMedia({
+video:true,
+audio:false
+});
+
+document.getElementById("video").srcObject =
+stream;
+
+}catch(err){
+
+alert("Camera permission required.");
+
+}
+
+}
+
+startCamera();
+
+createPalette();
+loadQuestion();
+
+let time = 90 * 60;
+
+setInterval(()=>{
+
+let m = Math.floor(time/60);
+let s = time%60;
+
+document.getElementById("timer").innerText =
+String(m).padStart(2,"0")
++
+":"
++
+String(s).padStart(2,"0");
+
+if(time <= 0){
+
+submitExam();
+
+}
+
+time--;
+
+},1000);
+</script>
+
+</body>
+</html>
